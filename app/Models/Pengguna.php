@@ -113,6 +113,12 @@ class Pengguna extends Authenticatable
         $this->save();
     }
 
+        public function aktifkan(): void
+    {
+        $this->status_aktif = true;
+        $this->save();
+    }
+    
     public function nonaktifkan(): void
     {
         $this->status_aktif = false;

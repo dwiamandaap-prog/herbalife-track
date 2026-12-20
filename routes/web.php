@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\JadwalController;
 use App\Http\Controllers\Admin\PengingatController;
 use App\Http\Controllers\TargetController;
 use App\Http\Controllers\Admin\RekomendasiAnggotaController;
+use App\Http\Controllers\Admin\HasilPemeriksaanController;
 use Illuminate\Support\Facades\Route;
 
 // --- Tamu -------------------------------------------------------------------
@@ -39,7 +40,9 @@ Route::middleware(['auth', 'peran:admin'])->prefix('admin')->name('admin.')->gro
     Route::post('/anggota', [AnggotaController::class, 'store'])->name('anggota.store');
     Route::put('/anggota/{anggota}', [AnggotaController::class, 'update'])->whereNumber('anggota')->name('anggota.update');
     Route::post('/anggota/{anggota}/nonaktifkan', [AnggotaController::class, 'nonaktifkan'])->whereNumber('anggota')->name('anggota.nonaktifkan');
+    Route::post('/anggota/{anggota}/aktifkan', [AnggotaController::class, 'aktifkan'])->whereNumber('anggota')->name('anggota.aktifkan');
     Route::post('/anggota/{anggota}/kirim-ulang', [AnggotaController::class, 'kirimUlang'])->whereNumber('anggota')->name('anggota.kirim-ulang');
+        Route::get('/hasil-pemeriksaan', [HasilPemeriksaanController::class, 'index'])->name('hasil.index');
     Route::get('/pemeriksaan', [PemeriksaanController::class, 'index'])->name('pemeriksaan.index');
     Route::post('/pemeriksaan', [PemeriksaanController::class, 'store'])->name('pemeriksaan.store');
     Route::put('/pemeriksaan/{pemeriksaan}', [PemeriksaanController::class, 'update'])->whereNumber('pemeriksaan')->name('pemeriksaan.update');

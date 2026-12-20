@@ -13,9 +13,7 @@
         </div>
         <div>
             <label for="password" class="mb-1 block text-sm font-medium">Password</label>
-            <input id="password" name="password" type="password" autocomplete="current-password" required
-                   class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500">
-        </div>
+           <x-input-password id="password" autocomplete="current-password" />
 
         @if ($errors->any())
             <div class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{{ $errors->first() }}</div>

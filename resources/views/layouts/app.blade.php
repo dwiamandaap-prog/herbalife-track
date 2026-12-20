@@ -5,6 +5,7 @@
             ['Dashboard', route('admin.dashboard'), 'admin.dashboard'],
             ['Kelola Anggota', route('admin.anggota.index'), 'admin.anggota.*'],
             ['Input Pemeriksaan', route('admin.pemeriksaan.index'), 'admin.pemeriksaan.*'],
+            ['Hasil Pemeriksaan', route('admin.hasil.index'), 'admin.hasil.*'],
             ['Jadwal Pemeriksaan', route('admin.jadwal.index'), 'admin.jadwal.*'],
             ['Pengingat WhatsApp', route('admin.pengingat.index'), 'admin.pengingat.*'],
             ['Rekomendasi Anggota', route('admin.rekomendasi.index'), 'admin.rekomendasi.*'],

@@ -16,13 +16,11 @@
             @csrf
             <div>
                 <label for="password" class="mb-1 block text-sm font-medium">Password baru (minimal 8 karakter, huruf dan angka)</label>
-                <input id="password" name="password" type="password" autocomplete="new-password" required
-                       class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500">
+                <x-input-password id="password" autocomplete="new-password" />
             </div>
             <div>
                 <label for="password_confirmation" class="mb-1 block text-sm font-medium">Konfirmasi password</label>
-                <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required
-                       class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500">
+                <x-input-password id="password_confirmation" autocomplete="new-password" />
             </div>
 
             @if ($errors->any())

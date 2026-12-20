@@ -28,7 +28,7 @@
         </div>
     </div>
 
-    <section class="mt-4 max-w-2xl rounded-lg border border-slate-200 bg-white p-4">
+    <section class="mt-4 max-w-3xl rounded-lg border border-slate-200 bg-white p-4">
         <h2 class="mb-2 text-base font-semibold">Pilih target physique rating</h2>
 
         @if ($errors->any())
@@ -48,6 +48,7 @@
             </div>
             <button type="submit" class="rounded-md bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700">Simpan Target</button>
         </form>
+        @include('target._panduan-rating', ['ratingSaatIni' => $terbaru?->physique_rating])
     </section>
 
     <section class="mt-4 max-w-2xl rounded-lg border border-slate-200 bg-white p-4">

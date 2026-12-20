@@ -15,7 +15,7 @@
     <div class="overflow-x-auto rounded-lg border border-slate-200 bg-white">
         <table class="min-w-full text-sm">
             <thead class="bg-slate-50 text-left text-xs uppercase text-slate-500">
-                <tr><th class="px-3 py-2">Nama</th><th class="px-3 py-2">Email</th><th class="px-3 py-2">Nomor WhatsApp</th><th class="px-3 py-2">Status</th><th class="px-3 py-2">Aksi</th></tr>
+                <tr><th class="px-3 py-2">Nama</th><th class="px-3 py-2">Email</th><th class="px-3 py-2">Nomor WhatsApp</th><th class="px-3 py-2">Status</th><th class="px-3 py-2">Keanggotaan</th><th class="px-3 py-2">Aksi</th></tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
                 @forelse ($daftar as $a)
@@ -25,6 +25,29 @@
                         <td class="px-3 py-2">{{ $a->pengguna->email }}</td>
                         <td class="px-3 py-2">{{ $a->nomor_whatsapp }}</td>
                         <td class="px-3 py-2"><span class="rounded-full px-2 py-0.5 text-xs {{ $warna[$status] }}">{{ $label[$status] }}</span></td>
+                        <td class="px-3 py-2">
+                            @php $periode = $a->periode; $terakhir = $periode->first(); @endphp
+                            @if ($terakhir)
+                                @if ($terakhir->tanggal_nonaktif)
+                                    <div>Aktif: {{ $terakhir->tanggal_aktif->format('d M Y') }}</div>
+                                    <div>Nonaktif: {{ $terakhir->tanggal_nonaktif->format('d M Y') }}</div>
+                                @else
+                                    <div>Aktif sejak {{ $terakhir->tanggal_aktif->format('d M Y') }}</div>
+                                @endif
+                                @if ($periode->count() > 1)
+                                    <details class="mt-1 text-xs text-slate-500">
+                                        <summary class="cursor-pointer">{{ $periode->count() - 1 }} periode sebelumnya</summary>
+                                        <ul class="mt-1 space-y-0.5">
+                                            @foreach ($periode->skip(1) as $p)
+                                                <li>{{ $p->tanggal_aktif->format('d M Y') }} – {{ $p->tanggal_nonaktif?->format('d M Y') ?? 'sekarang' }}</li>
+                                            @endforeach
+                                        </ul>
+                                    </details>
+                                @endif
+                            @else
+                                <span class="text-slate-400">—</span>
+                            @endif
+                        </td>
                         <td class="px-3 py-2">
                             <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
                                 @if ($status !== 'nonaktif')
@@ -39,13 +62,15 @@
                                           onsubmit="return confirm('Nonaktifkan akun {{ e($a->pengguna->nama) }}? Anggota tidak dapat login, riwayat pemeriksaan tetap tersimpan.')">@csrf
                                         <button class="text-red-700 underline">Nonaktifkan</button></form>
                                 @else
-                                    <span class="text-slate-400">—</span>
+                                    <form method="POST" action="{{ route('admin.anggota.aktifkan', $a->id_pengguna) }}"
+                                          onsubmit="return confirm('Aktifkan kembali akun {{ e($a->pengguna->nama) }}? Periode keanggotaan baru dimulai hari ini.')">@csrf
+                                        <button class="text-emerald-700 underline">Aktifkan kembali</button></form>
                                 @endif
                             </div>
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="5" class="px-3 py-6 text-center text-slate-500">Belum ada anggota. Tambahkan anggota pertama lewat formulir di bawah.</td></tr>
+                    <tr><td colspan="6" class="px-3 py-6 text-center text-slate-500">Belum ada anggota. Tambahkan anggota pertama lewat formulir di bawah.</td></tr>
                 @endforelse
             </tbody>
         </table>

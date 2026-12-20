@@ -23,7 +23,7 @@ class AnggotaController extends Controller
     {
         $idKomunitas = $this->idKomunitas($request);
 
-        $daftar = Anggota::with('pengguna')
+        $daftar = Anggota::with(['pengguna', 'periode'])
             ->where('id_komunitas', $idKomunitas)
             ->get()
             ->sortBy(fn ($a) => mb_strtolower($a->pengguna->nama))
@@ -52,13 +52,14 @@ class AnggotaController extends Controller
             $token = $pengguna->buatTokenPassword();
             $pengguna->save();
 
-            Anggota::create([
+            $anggota = Anggota::create([
                 'id_pengguna' => $pengguna->id_pengguna,
                 'id_komunitas' => $idKomunitas,
                 'tanggal_lahir' => $data['tanggal_lahir'],
                 'jenis_kelamin' => $data['jenis_kelamin'],
                 'nomor_whatsapp' => $data['nomor_whatsapp'],
             ]);
+            $anggota->mulaiPeriode();
 
             return [$pengguna, $token];
         });
@@ -93,13 +94,39 @@ class AnggotaController extends Controller
     public function nonaktifkan(Request $request, int $anggota): RedirectResponse
     {
         $model = $this->cariAnggota($request, $anggota);
-        $model->pengguna->nonaktifkan();
+        DB::transaction(function () use ($model) {
+            $model->pengguna->nonaktifkan();
+            $model->akhiriPeriode();
+        });
 
         // Putuskan sesi yang masih aktif; riwayat pemeriksaan tidak disentuh (FR-07).
         DB::table('sessions')->where('user_id', $model->id_pengguna)->delete();
 
         return redirect()->route('admin.anggota.index')
             ->with('status', "Akun {$model->pengguna->nama} dinonaktifkan. Riwayat pemeriksaan tetap tersimpan.");
+    }
+
+        /** Anggota yang pernah keluar bergabung kembali: akun aktif lagi dan periode baru dimulai. */
+    public function aktifkan(Request $request, int $anggota): RedirectResponse
+    {
+        $model = $this->cariAnggota($request, $anggota);
+        $pengguna = $model->pengguna;
+
+        if ($pengguna->status_aktif) {
+            return redirect()->route('admin.anggota.index')->with('peringatan', 'Akun tersebut sudah aktif.');
+        }
+
+        DB::transaction(function () use ($model, $pengguna) {
+            $pengguna->aktifkan();
+            $model->mulaiPeriode();
+        });
+
+        $pesan = "Akun {$pengguna->nama} diaktifkan kembali. Periode keanggotaan baru dimulai hari ini.";
+        if ($pengguna->fresh()->statusAkun() === 'menunggu_password') {
+            $pesan .= ' Akun ini belum pernah membuat password; gunakan "Kirim ulang tautan".';
+        }
+
+        return redirect()->route('admin.anggota.index')->with('status', $pesan);
     }
 
     /** SM-02: tautan kedaluwarsa / email gagal → admin mengirim ulang tautan. */
